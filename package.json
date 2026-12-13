@@ -1,0 +1,284 @@
+{
+  "name": "decode",
+  "displayName": "Decode",
+  "description": "Explains Python error messages in plain language, in your language, and shows you more of the real error as you improve.",
+  "version": "0.4.4",
+  "publisher": "dhairya",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Education",
+    "Programming Languages",
+    "Linters"
+  ],
+  "keywords": [
+    "python",
+    "errors",
+    "beginner",
+    "education",
+    "accessibility"
+  ],
+  "icon": "media/icon.png",
+  "activationEvents": [
+    "onLanguage:python"
+  ],
+  "main": "./out/src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "decode.runWithExplain",
+        "title": "Run with Explain",
+        "category": "Decode",
+        "icon": "$(debug-start)"
+      },
+      {
+        "command": "decode.setApiKey",
+        "title": "Set Groq API Key",
+        "category": "Decode"
+      },
+      {
+        "command": "decode.clearApiKey",
+        "title": "Remove Groq API Key",
+        "category": "Decode"
+      },
+      {
+        "command": "decode.openPanel",
+        "title": "Open Panel",
+        "category": "Decode"
+      },
+      {
+        "command": "decode.setup",
+        "title": "Choose My Preferences",
+        "category": "Decode"
+      },
+      {
+        "command": "decode.resetProgress",
+        "title": "Reset My Level and Progress",
+        "category": "Decode"
+      },
+      {
+        "command": "decode.fixErrors",
+        "title": "Fix Errors One by One",
+        "category": "Decode",
+        "icon": "$(wrench)"
+      },
+      {
+        "command": "decode.acceptFix",
+        "title": "Accept Fix",
+        "category": "Decode"
+      },
+      {
+        "command": "decode.rejectFix",
+        "title": "Cancel Fix",
+        "category": "Decode"
+      },
+      {
+        "command": "decode.showSidebar",
+        "title": "Show Decode Sidebar",
+        "category": "Decode",
+        "icon": "$(lightbulb)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "decode.runWithExplain",
+          "when": "resourceLangId == python",
+          "group": "navigation"
+        },
+        {
+          "command": "decode.showSidebar",
+          "when": "resourceLangId == python && !decode.sidebarVisible",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "decode.acceptFix",
+          "when": "decode.fixPending"
+        },
+        {
+          "command": "decode.rejectFix",
+          "when": "decode.fixPending"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "decode.runWithExplain",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorLangId == python"
+      },
+      {
+        "command": "decode.acceptFix",
+        "key": "enter",
+        "when": "editorTextFocus && decode.fixPending && !suggestWidgetVisible && !inlineSuggestionVisible"
+      },
+      {
+        "command": "decode.rejectFix",
+        "key": "escape",
+        "when": "editorTextFocus && decode.fixPending"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "decode",
+          "title": "Decode",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "decode": [
+        {
+          "type": "webview",
+          "id": "decode.panel",
+          "name": "Explanation",
+          "when": "decode.sidebarVisible"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Decode",
+      "properties": {
+        "decode.helpLevel": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "1",
+            "2",
+            "3"
+          ],
+          "enumDescriptions": [
+            "Start at Level 1 and move up automatically as you fix errors on your own",
+            "Level 1, Full explanation: plain-language explanation, original error hidden unless you open it",
+            "Level 2, Explanation + real error: explanation plus the original error with the key parts highlighted",
+            "Level 3, Real error only: the original error, with a hint only when you ask"
+          ],
+          "default": "auto",
+          "description": "How much help Decode gives."
+        },
+        "decode.language": {
+          "type": "string",
+          "enum": [
+            "English",
+            "Spanish",
+            "Hindi",
+            "Chinese (Simplified)",
+            "Vietnamese",
+            "Korean",
+            "Arabic",
+            "Portuguese",
+            "French",
+            "Gujarati"
+          ],
+          "default": "English",
+          "description": "Language for explanations. Offline explanations are available in English and Spanish; other languages need a Groq API key."
+        },
+        "decode.detail": {
+          "type": "string",
+          "enum": [
+            "short",
+            "detailed"
+          ],
+          "enumDescriptions": [
+            "One sentence and a hint",
+            "A fuller explanation, an everyday comparison, and an example of the same mistake"
+          ],
+          "default": "short",
+          "description": "How long explanations are."
+        },
+        "decode.tone": {
+          "type": "string",
+          "enum": [
+            "friendly",
+            "direct"
+          ],
+          "default": "friendly",
+          "description": "Writing style for explanations."
+        },
+        "decode.hintStyle": {
+          "type": "string",
+          "enum": [
+            "hintOnly",
+            "hintAndWhere"
+          ],
+          "enumDescriptions": [
+            "Just a nudge in the right direction",
+            "A nudge plus exactly where in your code to look"
+          ],
+          "default": "hintAndWhere",
+          "description": "How much guidance hints give. Decode never writes the fix for you."
+        },
+        "decode.allowFixes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a Fix it button that previews a fix (red = your line, green = the fix). Press Enter to accept and move to the next error, Esc to cancel. Fixes don't count toward levelling up."
+        },
+        "decode.sidebar": {
+          "type": "string",
+          "enum": [
+            "whenNeeded",
+            "always",
+            "never"
+          ],
+          "enumDescriptions": [
+            "Show the Decode sidebar only when your program crashes or you ask for more help",
+            "Always show the Decode sidebar",
+            "Never show the sidebar. Explanations appear when you hover over the error instead"
+          ],
+          "default": "whenNeeded",
+          "description": "When the Decode sidebar appears in the left-hand bar."
+        },
+        "decode.showInProblemsPanel": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also list crashes in VS Code's Problems panel. Off by default, because other extensions (like Copilot) add their own Fix buttons to anything listed there."
+        },
+        "decode.levelUpAfter": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "In auto mode, how many errors you need to fix on your own to reach the next level."
+        },
+        "decode.useAI": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use Groq AI for explanations when an API key is set. When off (or offline), Decode uses its built-in explanations."
+        },
+        "decode.model": {
+          "type": "string",
+          "default": "openai/gpt-oss-20b",
+          "description": "Groq model ID. See console.groq.com/docs/models for the current list."
+        },
+        "decode.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Python to use for Run with Explain. Leave empty to use the Python extension's interpreter, or python/python3."
+        },
+        "decode.maxErrorsPerFile": {
+          "type": "number",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Maximum number of errors per file that Decode explains at once."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node ./out/test/run.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "1.85.0",
+    "typescript": "^5.0.0"
+  }
+}
