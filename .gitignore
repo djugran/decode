@@ -1,0 +1,4 @@
+node_modules/
+out/
+*.vsix
+!decode-0.4.4.vsix
